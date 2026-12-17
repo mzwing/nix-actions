@@ -34,7 +34,7 @@ while IFS= read -r action; do
       status=1
     fi
   done < <(yq -r '.runs.steps[]? | select(.run != null) | .run | (split("\n") | length | tostring) + "\t" + (split("\n") | .[0])' "${action}")
-done < <(find "${here}" -name action.yml -not -path '*/.devenv/*' -not -path '*/.direnv/*')
+done < <(find "${here}" -name action.yml -not -path '*/.devenv/*')
 
 # A relative `uses:` in a reusable workflow resolves against the *caller's* checkout, and silently runs the caller's file when one happens to match instead of erroring.
 while IFS= read -r workflow; do

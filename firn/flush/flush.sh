@@ -18,4 +18,7 @@ cat "${FIRN_LOG}"
 endgroup
 ((status == 0)) || die 'Timed out waiting for Firn uploader'
 [[ -e "${FIRN_DONE}" ]] || die 'Firn uploader exited before draining the queue'
-if [[ -s "${FIRN_FAILED}" ]]; then die "$(wc -l <"${FIRN_FAILED}") paths failed to upload to Firn"; fi
+if [[ -s "${FIRN_FAILED}" ]]; then
+  cat "${FIRN_FAILED}" >&2
+  die "$(wc -l <"${FIRN_FAILED}") paths failed to upload to Firn"
+fi

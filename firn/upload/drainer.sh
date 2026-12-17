@@ -26,7 +26,7 @@ while true; do
   for part in "${batch}".part.*; do
     success=0
     for _ in 1 2 3; do
-      if "${FIRN_BIN}" push --stdin --server "${CI_FIRN_SERVER}" --jobs 8 "${skip[@]}" <"${part}"; then
+      if "${FIRN_BIN}" push --stdin --exclude-fods --server "${CI_FIRN_SERVER}" --jobs 8 "${skip[@]}" <"${part}"; then
         success=1
         break
       fi

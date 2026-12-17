@@ -1,6 +1,6 @@
-# ruff and ty honour .gitignore; shfmt and alejandra do not, so the generated .devenv/.direnv trees are kept out by hand.
+# ruff and ty honour .gitignore; shfmt and alejandra do not, so the generated .devenv tree is kept out by hand
 # The ./ prefix on --exclude is load-bearing: alejandra matches it literally against the paths it produces while walking ".", so a bare ".devenv" silently excludes nothing.
-alejandra := "alejandra --exclude ./.devenv --exclude ./.direnv"
+alejandra := "alejandra --exclude ./.devenv"
 shell_sources := "shfmt --find . | grep -v '^\\.'"
 
 default: lint

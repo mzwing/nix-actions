@@ -33,7 +33,7 @@ Scripts source the library relative to their own location:
 ## Development
 
 ```sh
-devenv shell          # or direnv allow
+devenv shell          # or devenv allow
 just lint             # everything CI checks
 just fmt              # rewrite in place
 just check-consumers  # does nur-packages/nix-config still resolve against this tree?

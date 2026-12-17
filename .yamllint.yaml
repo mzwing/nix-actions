@@ -1,7 +1,6 @@
 extends: default
 ignore:
   - .devenv/
-  - .direnv/
 rules:
   # Comments here are deliberately one sentence per line, which is regularly wider than any fixed limit.
   line-length: disable
