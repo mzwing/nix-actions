@@ -6,6 +6,7 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=../../lib/caches.sh
 . "${here}/../../lib/caches.sh"
 
+require_file 'the candidate targets file' "${TARGETS_FILE}"
 require_file 'the builder pool file' "${BUILDERS_FILE}"
 
 caches='{"substituters":[],"trustedPublicKeys":[]}'

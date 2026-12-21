@@ -7,10 +7,6 @@ outputs:
     description: The repository's caches as JSON, for nix/setup's `caches` input.
     value: ${{ steps.plan.outputs.caches }}
 
-  targets:
-    description: JSON array of targets not found in any probed cache.
-    value: ${{ steps.plan.outputs.targets }}
-
   builders:
     description: '{"include": [...]} matrix for the builder job.'
     value: ${{ steps.plan.outputs.builders }}
@@ -20,9 +16,14 @@ outputs:
     value: ${{ steps.plan.outputs.has_builds }}
 
 inputs:
-  targets:
-    description: 'Every candidate target as JSON: [{name, system, drvPath, outputPath, outputName?}].'
+  targets-file:
+    description: 'JSON file of candidate targets: [{name, system, outputPath, ...}].'
     required: true
+
+  scheduled-targets-file:
+    description: File to write targets not found in any probed cache to.
+    required: false
+    default: /tmp/scheduled-targets.json
 
   builders-file:
     description: Builder pool definitions.
@@ -42,7 +43,8 @@ runs:
       id: plan
       shell: bash
       env:
-        ALL_TARGETS: ${{ inputs.targets }}
+        TARGETS_FILE: ${{ inputs.targets-file }}
+        SCHEDULED_TARGETS_FILE: ${{ inputs.scheduled-targets-file }}
         BUILDERS_FILE: ${{ inputs.builders-file }}
         CACHES_FILE: ${{ inputs.caches-file }}
       run: bash ${{ github.action_path }}/plan-builds.sh

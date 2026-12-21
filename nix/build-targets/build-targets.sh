@@ -6,6 +6,9 @@
 require_positive_int timeout-minutes "${BUILD_TIMEOUT_MINUTES}"
 require_positive_int max-silent-seconds "${MAX_SILENT_SECONDS}"
 require_positive_int builder-probe-seconds "${BUILDER_PROBE_SECONDS}"
+require_file 'the scheduled targets file' "${TARGETS_FILE}"
+# Nix builtins.readFile rejects relative path strings in impure mode
+TARGETS_FILE="$(realpath "${TARGETS_FILE}")"
 
 LOST_BUILDERS_FILE="$(mktemp)"
 trap 'rm -f "${LOST_BUILDERS_FILE}"' EXIT
@@ -13,7 +16,7 @@ trap 'rm -f "${LOST_BUILDERS_FILE}"' EXIT
 # Written by builders/attach; absent when the caller builds without a fleet.
 MACHINES_FILE=/etc/nix/machines
 
-build_systems="$(jq -c '[.[].system] | unique' <<<"${TARGETS}")"
+build_systems="$(jq -c '[.[].system] | unique' "${TARGETS_FILE}")"
 : >"${BUILD_LOG}"
 
 # One deadline for the whole step, shared by every pass. Giving each pass its own
@@ -37,7 +40,7 @@ run_build() {
   fi
 
   set +e
-  BUILD_SYSTEMS="${build_systems}" timeout --signal=INT --kill-after=5m "${budget}s" \
+  BUILD_SYSTEMS="${build_systems}" TARGETS_FILE="${TARGETS_FILE}" timeout --signal=INT --kill-after=5m "${budget}s" \
     nix build \
     --impure \
     --file "${BUILD_FILE}" \
@@ -166,7 +169,7 @@ while IFS=$'\t' read -r name out; do
   else
     printf '%s\n' "${name}" >>"${FAILED_TARGETS_FILE}"
   fi
-done < <(jq -r '.[] | [.name, .outputPath] | @tsv' <<<"${TARGETS}" | sort --unique)
+done < <(jq -r '.[] | [.name, .outputPath] | @tsv' "${TARGETS_FILE}" | sort --unique)
 
 if [[ -s "${FAILED_TARGETS_FILE}" ]]; then
   sort --unique -o "${FAILED_TARGETS_FILE}" "${FAILED_TARGETS_FILE}"

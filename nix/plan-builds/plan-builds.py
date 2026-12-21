@@ -5,7 +5,8 @@ Probes the binary caches for every candidate target, keeps the ones nobody can
 fetch yet, and starts every configured builder in each active system's pool.
 Invoked through plan-builds.sh, which supplies PROBE_CACHES and REPO_CACHES.
 
-Writes `targets`, `builders` and `has_builds` to GITHUB_OUTPUT.
+Reads candidate targets from TARGETS_FILE, writes uncached targets to
+SCHEDULED_TARGETS_FILE, and writes `builders` and `has_builds` to GITHUB_OUTPUT.
 """
 
 from __future__ import annotations
@@ -102,7 +103,9 @@ def load_builder_pools(path: Path) -> list[dict[str, Any]]:
 
 
 def main() -> None:
-    all_targets: list[dict[str, Any]] = json.loads(os.environ["ALL_TARGETS"])
+    all_targets: list[dict[str, Any]] = json.loads(
+        Path(os.environ["TARGETS_FILE"]).read_text(encoding="utf-8")
+    )
     pools = load_builder_pools(Path(os.environ["BUILDERS_FILE"]))
     caches = os.environ["PROBE_CACHES"].split()
     repo_caches = [c for c in os.environ["REPO_CACHES"].split() if c not in caches]
@@ -131,10 +134,14 @@ def main() -> None:
             for index in range(1, pool["count"] + 1)
         ]
 
+    Path(os.environ["SCHEDULED_TARGETS_FILE"]).write_text(
+        json.dumps(targets, separators=(",", ":")), encoding="utf-8"
+    )
+    print(f"Scheduled {len(targets)} of {len(all_targets)} candidate target(s).")
+
     outputs = {
         "builders": json.dumps(builders, separators=(",", ":")),
         "has_builds": "true" if targets else "false",
-        "targets": json.dumps(targets, separators=(",", ":")),
     }
     with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output_file:
         output_file.writelines(f"{key}={value}\n" for key, value in outputs.items())
