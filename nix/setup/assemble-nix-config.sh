@@ -14,6 +14,12 @@ if [[ -n "${CACHES}" ]]; then
   printf 'CI_REPO_SUBSTITUTERS=%s\nCI_REPO_TRUSTED_KEYS=%s\n' "${CI_REPO_SUBSTITUTERS}" "${CI_REPO_TRUSTED_KEYS}" >>"${GITHUB_ENV}"
 fi
 
+# nothing-but-nix mounts TMPDIR on the /nix BTRFS pool and leaves / only a few GiB, which cold flake tarball and gitv3 caches can fill
+if [[ "${TMPDIR:-}" == /var/tmp/nothing-but-nix/* ]]; then
+  mkdir -p "${TMPDIR}/cache"
+  printf 'XDG_CACHE_HOME=%s/cache\n' "${TMPDIR}" >>"${GITHUB_ENV}"
+fi
+
 substituters="$(ci_build_substituters "${SUBSTITUTER_SET}")"
 trusted_keys="$(ci_build_trusted_keys)"
 

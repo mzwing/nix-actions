@@ -8,6 +8,17 @@ inputs:
     required: false
     default: '600'
 
+  coordinator-host:
+    description: >-
+      Tailnet hostname of the coordinator. Once claimed, exit if this peer stays offline for coordinator-timeout-seconds so a dead coordinator cannot strand the fleet until max-minutes.
+    required: false
+    default: ''
+
+  coordinator-timeout-seconds:
+    description: How long the coordinator may stay offline on the tailnet before an unreleased builder exits on its own.
+    required: false
+    default: '300'
+
   max-minutes:
     description: >-
       Hard cap on the idle wait. Exiting on our own terms lets the post steps run, which a cancelled job does not get to do.
@@ -27,6 +38,8 @@ runs:
       shell: bash
       env:
         CLAIM_TIMEOUT_SECONDS: ${{ inputs.claim-timeout-seconds }}
+        COORDINATOR_HOST: ${{ inputs.coordinator-host }}
+        COORDINATOR_TIMEOUT_SECONDS: ${{ inputs.coordinator-timeout-seconds }}
         MAX_MINUTES: ${{ inputs.max-minutes }}
         MAX_SILENT_SECONDS: ${{ inputs.max-silent-seconds }}
       run: bash ${{ github.action_path }}/serve.sh

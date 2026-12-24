@@ -49,7 +49,7 @@ jobs:
 
       # Not nix/setup: that action lives here, and bootstrapping the linters through the thing being linted would make a broken commit unfixable. The two steps below are what it would have done, inlined.
       - name: Install Nix
-        uses: cachix/install-nix-action@v31
+        uses: cachix/install-nix-action@v32
 
       - name: Install devenv
         run: nix profile add nixpkgs#devenv
