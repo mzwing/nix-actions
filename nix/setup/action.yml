@@ -51,7 +51,8 @@ runs:
       with:
         extra_nix_config: ${{ steps.nix-config.outputs.extra_nix_config }}
 
+    # devenv's flake evaluates through an applyPatches IFD (allowSubstitutes = false), which still needs one local build slot when the coordinator sets max-jobs = 0
     - name: Install devenv
       if: inputs.install-devenv == 'true'
       shell: bash
-      run: nix profile add nixpkgs#devenv
+      run: nix profile add --max-jobs 1 github:cachix/devenv/latest
