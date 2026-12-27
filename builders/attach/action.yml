@@ -1,6 +1,6 @@
 name: Attach remote builders
 description: >-
-  Coordinator side: write the builder ssh config, wait for every builder in the matrix to become reachable, claim it, register it in /etc/nix/machines and point nix at the machines file.
+  Coordinator side: write the builder ssh config, wait until every target system has at least one claimed builder (plus a brief settle window), register active builders in /etc/nix/machines, record remaining builders for mid-build attachment, and point nix at the machines file.
 
 inputs:
   builders-json:
@@ -16,9 +16,15 @@ inputs:
     required: true
 
   timeout-seconds:
-    description: How long to wait for the fleet to come up.
+    description: How long to wait for every target system to have at least one reachable builder.
     required: false
     default: '600'
+
+  settle-seconds:
+    description: >-
+      Extra seconds to wait for remaining builders once every target system has at least one, capped by timeout-seconds.
+    required: false
+    default: '30'
 
 runs:
   using: composite
@@ -30,4 +36,5 @@ runs:
         BUILDER_PREFIX: ${{ inputs.builder-prefix }}
         SSH_HOST_PATTERN: ${{ inputs.ssh-host-pattern }}
         TIMEOUT_SECONDS: ${{ inputs.timeout-seconds }}
+        SETTLE_SECONDS: ${{ inputs.settle-seconds }}
       run: bash ${{ github.action_path }}/attach.sh

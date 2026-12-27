@@ -4,13 +4,13 @@ description: >-
 
 inputs:
   claim-timeout-seconds:
-    description: How long to wait to be claimed before failing.
+    description: How long to wait to be claimed before exiting cleanly so post steps can run.
     required: false
     default: '600'
 
   coordinator-host:
     description: >-
-      Tailnet hostname of the coordinator. Once claimed, exit if this peer stays offline for coordinator-timeout-seconds so a dead coordinator cannot strand the fleet until max-minutes.
+      Tailnet hostname of the coordinator. Exit cleanly before or after being claimed if this peer stays offline for coordinator-timeout-seconds so a finished or dead coordinator cannot strand the builder.
     required: false
     default: ''
 
