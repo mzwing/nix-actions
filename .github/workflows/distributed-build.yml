@@ -25,6 +25,12 @@ on:
         type: boolean
         default: false
 
+      unici-server:
+        description: Base URL of the unici server used to report plan and build status. Set empty to disable reporting.
+        required: false
+        type: string
+        default: https://ci.service.mzwing.eu.org
+
     secrets:
       TS_OAUTH_CLIENT_ID:
         required: true
@@ -43,6 +49,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      id-token: write
     outputs:
       builders: ${{ steps.plan.outputs.builders }}
       caches: ${{ steps.plan.outputs.caches }}
@@ -73,6 +80,16 @@ jobs:
           targets-file: /tmp/candidate-targets.json
           scheduled-targets-file: /tmp/scheduled-targets.json
 
+      - name: Register unici build plan
+        if: inputs.unici-server != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        uses: LiteUni/unici@master
+        with:
+          server: ${{ inputs.unici-server }}
+          mode: nix
+          targets-file: /tmp/candidate-targets.json
+          scheduled-targets-file: /tmp/scheduled-targets.json
+          finalize: ${{ steps.plan.outputs.has_builds != 'true' }}
+
       - name: Upload scheduled targets
         if: steps.plan.outputs.has_builds == 'true'
         uses: actions/upload-artifact@v7
@@ -81,6 +98,12 @@ jobs:
           path: /tmp/scheduled-targets.json
           if-no-files-found: error
           retention-days: 1
+
+      - name: Record unici status
+        if: always() && inputs.unici-server != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        uses: LiteUni/unici/status@master
+        with:
+          status: ${{ job.status }}
 
   builder:
     name: Builder ${{ matrix.id }}
@@ -191,6 +214,17 @@ jobs:
           name: scheduled-targets
           path: /tmp
 
+      - name: Register unici build plan
+        if: inputs.unici-server != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        uses: LiteUni/unici@master
+        with:
+          server: ${{ inputs.unici-server }}
+          mode: nix
+          targets-file: /tmp/scheduled-targets.json
+          build-log-file: /tmp/nix-build.log
+          built-outputs-file: /tmp/built-outputs.txt
+          finalize: 'true'
+
       - name: Build targets
         uses: mzwing/nix-actions/nix/build-targets@master
         with:
@@ -230,3 +264,9 @@ jobs:
         uses: mzwing/nix-actions/firn/flush@master
         with:
           paths-file: /tmp/built-outputs.txt
+
+      - name: Record unici status
+        if: always() && inputs.unici-server != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        uses: LiteUni/unici/status@master
+        with:
+          status: ${{ job.status }}

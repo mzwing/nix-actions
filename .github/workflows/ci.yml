@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: read
+  id-token: write
 
 concurrency:
   group: lint-${{ github.ref }}
@@ -27,6 +28,14 @@ jobs:
         uses: actions/checkout@v7
         with:
           path: nix-actions
+
+      - name: Register unici job
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        uses: LiteUni/unici@master
+        with:
+          server: https://ci.service.mzwing.eu.org
+          mode: job
+          job-name: lint
 
       # check-consumers resolves these as siblings of the checkout above. Without them a rename here only surfaces in the consumer that breaks.
       - name: Checkout gomod2nix
@@ -63,3 +72,9 @@ jobs:
 
       - name: Check consumers
         run: devenv shell -- just check-consumers
+
+      - name: Record unici status
+        if: always() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        uses: LiteUni/unici/status@master
+        with:
+          status: ${{ job.status }}

@@ -340,7 +340,9 @@ if [[ -s "${LOST_BUILDERS_FILE}" ]]; then
 fi
 
 if ((build_status == 124 || build_status == 137)); then
-  fail "The distributed build exceeded its ${BUILD_TIMEOUT_MINUTES}-minute budget; publishing whatever finished."
+  timeout_message="The distributed build exceeded its ${BUILD_TIMEOUT_MINUTES}-minute budget; publishing whatever finished."
+  fail "${timeout_message}"
+  printf '%s\n' "${timeout_message}" >>"${BUILD_LOG}"
 fi
 
 # `nix build` prints out-paths only when the whole invocation succeeds, so with --keep-going one failure would hide every other realised output from the flush. Re-derive them from the local store, and name the ones still missing — otherwise a failure is only findable by reading the whole build log.

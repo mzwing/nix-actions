@@ -1,0 +1,4 @@
+[fallback]
+enabled = false
+triggers = ["push", "pull_request"]
+systems = ["x86_64-linux"]
